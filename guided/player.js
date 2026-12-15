@@ -41,8 +41,23 @@ function halt(){
  $('toggle').textContent='Play tour';
  $('caption').textContent=locked?'Tour paused · Try it yourself':'Your turn · Tour resumes after 8 seconds idle';
 }
+// Ignore a quick pass across the frame and tiny trackpad jitter.
+let motion=null;
+function deliberateMove(e){
+ const now=performance.now();
+ if(!motion||now-motion.last>160){
+  motion={start:now,last:now,x:e.clientX,y:e.clientY,distance:0,count:1};
+  return false
+ }
+ const delta=Math.hypot(e.clientX-motion.x,e.clientY-motion.y);
+ if(!delta)return false;
+ motion.distance+=delta;motion.count++;
+ motion.last=now;motion.x=e.clientX;motion.y=e.clientY;
+ return motion.count>=3&&now-motion.start>=250&&motion.distance>=12
+}
 function interact(e){
  if(!e.isTrusted||e.currentTarget!==frame?.contentWindow)return;
+ if(playing&&e.type==='pointermove'&&e.pointerType==='mouse'&&!e.buttons&&!deliberateMove(e))return;
  if(e.type==='pointerdown'||e.type==='touchstart')held=true;
  if(['pointerup','pointercancel','touchend','touchcancel'].includes(e.type))held=false;
  halt();
@@ -67,7 +82,7 @@ $('mine').onclick=()=>{locked=true;halt();frame.remove();frame=saved;saved=null;
 $('toggle').onclick=()=>{locked=playing;if(locked)halt();else play()};
 function play(initial=false){
  if(!frame||locked||document.hidden||held)return;
- clearTimeout(idle);const token=++epoch;playing=true;
+ motion=null;clearTimeout(idle);const token=++epoch;playing=true;
  if(index>=tours[current].length)index=0;
  if(!initial){
  saved?.remove();saved=frame;saved.hidden=true;$('mine').hidden=false;

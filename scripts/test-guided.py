@@ -49,6 +49,24 @@ with sync_playwright() as pw:
     page.locator('#mine').tap()
     assert frame.locator('#title').input_value() == 'Try my list!'
     page.locator('#back').click()
+    page.locator('.card').last.click()
+    page.wait_for_function("document.querySelector('#caption').textContent.includes('Capture a task')")
+    page.mouse.move(50, 360)
+    page.mouse.move(280, 360, steps=3)
+    page.wait_for_timeout(350)
+    assert page.locator('#toggle').inner_text() == 'Pause', 'Brief motion interrupted autoplay'
+    for x in range(80, 122, 6):
+        page.mouse.move(x, 460)
+        page.wait_for_timeout(65)
+    assert 'Your turn' in page.locator('#caption').inner_text()
+    page.wait_for_timeout(5000)
+    page.mouse.move(150, 460)
+    page.wait_for_timeout(3400)
+    assert 'Your turn' in page.locator('#caption').inner_text()
+    page.locator('#mine').wait_for(state='visible',timeout=5500)
+    assert page.locator('#toggle').inner_text() == 'Pause'
+    print('Autoplay, brief pass, sustained mouse pause and renewed idle timer passed')
+    page.locator('#back').click()
     page.emulate_media(reduced_motion='reduce')
     page.locator('.card').first.click()
     assert page.locator('#toggle').inner_text() == 'Play tour'
