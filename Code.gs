@@ -24,7 +24,7 @@ function portfolioModel_(rows, settingRows) {
   function value(row, key) { return String(row[headings.indexOf(key)] || '').trim(); }
   var cards = rows.slice(1).filter(function (r) { return value(r, 'Visible').toUpperCase() === 'TRUE' && value(r, 'Title'); })
     .sort(function (a, b) { return Number(value(a, 'Display Order')) - Number(value(b, 'Display Order')); })
-    .slice(0, 4).map(function (r) {
+    .slice(0, 5).map(function (r) {
       // Only an explicitly verified demo may become a public link/image.
       var verified = value(r, 'Status') === 'PUBLIC_DEMO_VERIFIED';
       var url = httpsUrl_(value(r, 'Demo URL'));

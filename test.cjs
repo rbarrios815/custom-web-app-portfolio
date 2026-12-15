@@ -4,7 +4,7 @@ const headers=['Display Order','Title','Description','Demo URL','Screenshot URL'
 const row=(n,status='PUBLIC_DEMO_VERIFIED',url='https://script.google.com/macros/s/demo/exec',image='https://example.com/home.jpg')=>[String(n),'Demo '+n,'Sample',url,image,'TRUE','PRIVATE_REPO','PRIVATE_SHEET',status];
 const settings=[['Setting','Value'],['Business Email',''],['Business Text Number','']];
 let count=0;function check(name,f){f();count++;console.log('PASS',name);}
-check('sort, visibility and four-card limit',()=>{const r=[headers,row(4),row(2),row(1),row(3),row(5),row(6)];r[6][5]='FALSE';assert.deepEqual(Array.from(ctx.portfolioModel_(r,settings).cards,c=>c.title),['Demo 1','Demo 2','Demo 3','Demo 4']);});
+check('sort, visibility and five-card limit',()=>{const r=[headers,row(4),row(2),row(1),row(3),row(5),row(6)];r[6][5]='FALSE';assert.deepEqual(Array.from(ctx.portfolioModel_(r,settings).cards,c=>c.title),['Demo 1','Demo 2','Demo 3','Demo 4','Demo 5']);});
 check('private columns and status never reach public model',()=>{const s=JSON.stringify(ctx.portfolioModel_([headers,row(1)],settings));for(const x of ['PRIVATE_REPO','PRIVATE_SHEET','PUBLIC_DEMO_VERIFIED'])assert(!s.includes(x));});
 check('unverified URLs and screenshots withheld',()=>{const c=ctx.portfolioModel_([headers,row(1,'Needs verification')],settings).cards[0];assert.equal(c.ready,false);assert.equal(c.url,'');assert.equal(c.image,'');});
 check('unsafe URL schemes and credentials rejected',()=>{for(const x of ['javascript:alert(1)','http://example.com','https://u:p@example.com','https://example.com/<x>','https://example.com/ bad','https://example.com\\evil'])assert.equal(ctx.httpsUrl_(x),'');});

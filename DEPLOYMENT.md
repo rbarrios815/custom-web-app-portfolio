@@ -2,13 +2,17 @@
 
 The homepage is a Google Apps Script project with a read-only connection to the existing gallery configuration Sheet. It does not require Sites hosting.
 
+## Guided gallery update
+
+Build the five-card gallery with `node scripts/build-guided.cjs`. The generated Index.html works offline and as the root Apps Script frontend. Its isolated walkthroughs use no Sheets calls. Only the gallery reads hosted configuration. The four-form suite below remains a separate optional destination. The gallery renders local interactive previews even for unverified rows, while external links still require verified status and an approved image URL. Keep the original four rows in order, with Daylist fifth.
+
 ## Gallery project
 
 Installed project: https://script.google.com/home/projects/16ihYiS7W-LV-mGRc-hOg1pKntTCSW1WeMePWjRZJSvymH91zFsZHzu9i/edit
 
 Install only `Code.gs`, `Index.html`, and `appsscript.json` at the root. Set `PORTFOLIO_SHEET_ID` in Script Properties to the existing portfolio database. Do not import `demos/` into this project. `.claspignore` limits root uploads to the three intended files.
 
-The public model returns only titles, descriptions, verified links, screenshot links, and explicitly configured contact destinations. It excludes source repositories, Sheet references, and internal status notes. Set a card's Status to exactly `PUBLIC_DEMO_VERIFIED` only after verifying its synthetic-only database, anonymous access, real screenshot, and write isolation. Unverified cards render honest preparation placeholders with no link.
+The public model returns only titles, descriptions, verified links, screenshot links, and explicitly configured contact destinations. It excludes source repositories, Sheet references, and internal status notes. Set a card's Status to exactly `PUBLIC_DEMO_VERIFIED` only after verifying its synthetic-only database, anonymous access, real screenshot, and write isolation. Unverified rows cannot produce external links.
 
 Ricky chose to leave contact hidden on November 1. Blank Business Email / Business Text Number settings omit the contact section. They are not a release blocker.
 

@@ -2,9 +2,15 @@
 
 Professional Google Apps Script portfolio and interactive demo gallery — an independent project separate from AI Personal Assistant.
 
-## Status
+## Five guided prototypes
 
-**Planning / Work handoff.** The website and screenshot gallery are not yet deployed. Repository visibility is intentionally **PUBLIC**. All four demos must use verified fictional / non-identifying datasets. Do not commit real customer details, keys, credentials, or private screenshots.
+Open `Index.html` directly in a browser for the self-contained gallery. The first four cards run the existing event and meal forms with fictional, in-memory responses. Daylist is a standalone task planner for a neighborhood book fair. No account, Sheet or network access is needed for local playback.
+
+Each tour starts on opening a card. Mouse, touch, wheel and keyboard activity interrupt it. After eight idle seconds, a fresh frame reconstructs the demonstration up to the interrupted step. **My version** switches back to the most recently interrupted frame. **Pause** keeps automatic playback off until **Play tour**. Closing a demo discards the session. Reduced-motion users start paused. The tour points out download and clipboard actions without invoking them.
+
+Edit the sources in `guided/` and `demos/`, then run `node scripts/build-guided.cjs` to regenerate the root gallery. Run `node scripts/build-demo-suite.cjs` for the separate four-form Apps Script backend. Test with `node test.cjs`, `node test-demos.cjs` and `python scripts/test-guided.py` (Playwright with Chromium, optional CHROME executable path).
+
+Hosted gallery configuration can provide titles and descriptions in the original four positions plus Daylist as row five in display order. Verified external destinations appear separately. Gallery previews and walkthroughs always use local sample data. Existing hosted projects require a separate release.
 
 ## Start here
 
@@ -12,7 +18,7 @@ Professional Google Apps Script portfolio and interactive demo gallery — an in
 - [docs/WORK_IMPLEMENTATION_PROMPT.md](docs/WORK_IMPLEMENTATION_PROMPT.md) — approved public-safe implementation requirements
 - [GitHub Issues](https://github.com/rbarrios815/custom-web-app-portfolio/issues) — project tasks
 
-## Scope
+## Original scope
 
 A responsive 2×2 gallery of four fully clickable real app homepage screenshots (Christmas Demo, Thanksgiving Demo, Baby Decker, Baby Rafa Flores), sourced from four existing Google Apps Script web apps. Separate Google Sheet-backed configuration, public demo validation, Email Me and Text Me buttons, accessibility, desktop/mobile QA, and deployment verification.
 
