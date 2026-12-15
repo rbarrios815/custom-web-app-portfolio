@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daylist</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192d3c;background:#f4f6f9;font:15px/1.5 system-ui}main{max-width:920px;margin:auto;padding:4vw 18px}header,section,nav,article,form,.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{background:#192f44;color:white;border-radius:22px;padding:26px 30px;justify-content:space-between}small{font-size:12px;font-weight:700;letter-spacing:1px;color:#a4ebcf}h1{font:32px Georgia;margin:9px 0}progress{accent-color:#60d9ae;width:100%}nav{margin:24px 0 14px}input,button,select{font:inherit;color:inherit;background:white;border:1px solid #dce3eb;padding:9px 12px;border-radius:10px;max-width:100%;min-width:0}button,select{cursor:pointer}button:hover{border-color:#21765d}button[aria-pressed=true],.primary{background:#13694f;color:white}input{flex:1 1 170px}section{margin:15px 0;color:#506173}article{padding:16px;margin:8px 0;background:white;border:1px solid #e4e9f0;border-radius:14px}.info{flex:1 1 200px;overflow-wrap:anywhere}.meta{font-size:13px;color:#556376}.warn{color:#a04513}.check{border-radius:50%;width:34px;height:34px;padding:0}.actions{font-size:13px}form{padding:12px;background:#e2ebef;border-radius:15px}#status{color:#13694f;font-size:14px}#summary{margin-right:auto}button:disabled{opacity:.55;cursor:default}details{margin:12px 0}summary{cursor:pointer}details p{margin:6px 0}#plan{background:#fff;padding:14px;border-radius:14px}
+@media(max-width:540px){.actions{width:100%}header{padding:18px}input,select,button{padding:9px;font-size:14px}h1{font-size:26px}article{padding:12px}nav{gap:5px}}
+</style>
+<main><header><div><small>✓ DAYLIST &nbsp; / &nbsp; SAMPLE PROJECT</small><h1>Neighborhood book fair</h1><span id="day"></span></div><div><b id="progress"></b><br><progress value="0" max="1"></progress></div></header>
+<nav aria-label="Task views"></nav>
+<form><input id="title" aria-label="New task" required maxlength="90" placeholder="Add a sample task"><select id="minutes" aria-label="Time estimate"><option>10 min</option><option>5 min</option><option>20 min</option><option>30 min</option></select><select id="repeat" aria-label="Repeat"><option>Once</option><option>Weekly</option></select><button class="primary" id="add">+ Add</button></form>
+<section><b id="summary"></b><input id="search" type="search" aria-label="Search all tasks" placeholder="Search all tasks"><select id="sort" aria-label="Sort tasks"><option>Priority first</option><option>Shortest first</option></select></section>
+<div id="status" role="status"></div><div id="list"></div>
+<details id="plan"><summary>Plan tomorrow</summary><div id="preview"></div></details>
+<p class="meta">Sample workspace · Changes stay in this session. Weekly tasks repeat when completed.</p></main>
+<script>
+const $=s=>document.querySelector(s),views=['Today','Tomorrow','Backlog','Upcoming','Done'];
+function date(n){let d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+let view='Today',next=0,tasks=[],active=null;
+function add(title,min,day=0,urgent=false,block='',weekly=false){
+ tasks.push({id:++next,title,min,day,urgent,block,weekly,elapsed:0,done:false})
+}
+add('Confirm volunteer shifts',20,0,true);add('Print table signs',5);add('Pack donation boxes',15);
+add('Collect venue keys',10,0,false,'Waiting for venue approval');add('Set up reading corner',30,1);
+add('Design bookmarks',20,null);add('Check supply bin',10,0,false,'',true); tasks[2].done=true;
+function group(t){return t.done?'Done':t.day===null?'Backlog':t.day>1?'Upcoming':views[t.day]}
+function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;n.className=cls||'';return n}
+function button(label,fn,cls){const b=node('button',label,cls);b.onclick=fn;return b}
+function stop(){if(active){active.elapsed+=Date.now()-active.start;active=null}}
+function tick(){if(active){const n=$('#clock'+active.id),s=Math.floor((active.elapsed+Date.now()-active.start)/1000);if(n)n.textContent='Pause '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
+setInterval(tick,500)
+function render(msg=''){
+ $('#status').textContent=msg;$('#day').textContent=date(0);
+ const today=tasks.filter(t=>t.day===0),done=today.filter(t=>t.done).length;
+ $('#progress').textContent=done+' of '+today.length+' done today';$('progress').value=done/(today.length||1);
+ $('nav').replaceChildren(...views.map((v,i)=>{let b=button(v,()=>{view=v;$('#search').value='';render()});b.id='v'+i;b.setAttribute('aria-pressed',v===view&&!$('#search').value);return b}));
+ const q=$('#search').value.toLowerCase().trim(),rows=tasks.filter(t=>q?t.title.toLowerCase().includes(q):group(t)===view);
+ rows.sort((a,b)=>Number(!!a.block)-Number(!!b.block)||($('#sort').selectedIndex?a.min-b.min:b.urgent-a.urgent));
+ const ready=rows.filter(t=>!t.block&&!t.done);
+ $('#summary').textContent=ready.length+' ready · '+ready.reduce((s,t)=>s+t.min,0)+' min';
+ $('#list').replaceChildren();
+ if(!rows.length)$('#list').append(node('p',q?'No matching tasks.':'Nothing here yet.'));
+ for(const t of rows){
+ const row=node('article','');row.id='task'+t.id;
+ const check=button(t.done?'✓':'',()=>{
+ if(active===t)stop();t.done=!t.done;
+ if(t.weekly&&t.done&&!t.generated){add(t.title,t.min,(t.day??0)+7,false,'',true);t.generated=next}
+ else if(!t.done&&t.generated){const child=tasks.find(x=>x.id===t.generated);if(child&&!child.done&&!child.elapsed&&active!==child){tasks=tasks.filter(x=>x!==child);t.generated=null}}
+ render(t.done?'Completed '+t.title+(t.weekly?' · Next week scheduled':''):'Reopened '+t.title)
+ },'check');check.disabled=!!t.block;check.setAttribute('aria-label',(t.done?'Reopen ':'Complete ')+t.title);
+ const info=node('div','','info');info.append(node('b',t.title),node('div',[t.urgent?'Due today':null,t.elapsed?Math.floor(t.elapsed/1000)+'s tracked':null,t.min+' min',t.weekly?'Weekly':null,t.block,t.day>1?date(t.day):q?group(t):null].filter(Boolean).join(' · '),'meta '+(t.urgent||t.block?'warn':'')));
+ const actions=node('div','','actions');row.append(check,info,actions);
+ if(!t.done){
+ if(t.block)actions.append(button('Unblock',()=>{t.block='';render('Ready to start')},'unlock'));
+ else {const timer=button(active===t?'Pause':'▷ Start',()=>{const was=active===t;stop();if(!was){active=t;t.start=Date.now()}render()},'timer');timer.id='clock'+t.id;actions.append(timer)}
+ const move=node('select','', 'move');move.setAttribute('aria-label','Move '+t.title);
+ ['Move to…','Today','Tomorrow','Backlog','Pick date'].forEach(x=>move.add(new Option(x,x)));
+ function shift(n){if(t===active)stop();t.day=n;render('Moved to '+(n===null?'backlog':date(n)))}
+ move.onchange=()=>{if(move.selectedIndex===4){const d=node('input','');d.type='date';d.setAttribute('aria-label','Scheduled date');const now=new Date();d.min=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);d.onchange=()=>{if(d.value&&d.validity.valid)shift((Date.parse(d.value)-Date.parse(d.min))/86400000)};move.replaceWith(d);d.focus()}else if(move.selectedIndex)shift([null,0,1,null][move.selectedIndex])};actions.append(move)}
+ $('#list').append(row)}
+ const tomorrow=tasks.filter(t=>group(t)==='Tomorrow');
+ $('#preview').replaceChildren(node('p',tomorrow.reduce((n,t)=>n+(t.block?0:t.min),0)+' min ready'),...tomorrow.map(t=>node('p',t.title+' · '+(t.block||t.min+' min'))));tick()
+}
+$('form').onsubmit=e=>{e.preventDefault();const name=$('#title').value.trim();if(!name)return;
+ if(['Done','Upcoming'].includes(view))view='Today';const day=[0,1,null][views.indexOf(view)];
+ if(tasks.some(t=>!t.done&&t.day===day&&t.title.toLowerCase()===name.toLowerCase()))return render('Already on this list.');
+ add(name,parseInt($('#minutes').value),day,false,'',$('#repeat').selectedIndex===1);e.target.reset();$('#search').value='';render('Added to '+view)};
+$('#search').oninput=$('#sort').onchange=()=>render();render()
+</script></html>
