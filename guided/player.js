@@ -1,8 +1,8 @@
 const samples=[
  ['Christmas party','RSVP, bring guests and coordinate a holiday menu.'],
  ['Thanksgiving potluck','Track headcounts, replies and unclaimed dishes.'],
- ['Baby Decker','Organize a meal train around family preferences.'],
- ['Baby Rafa','Coordinate meals and gifts without double-booking deliveries.'],
+ ['Family meal train','Organize a meal train around family preferences.'],
+ ['New baby calendar','Coordinate meals and gifts without double-booking deliveries.'],
  ['Daylist','Plan a neighborhood book fair. Turn a backlog into a daily plan, time tasks and organize tomorrow.']
 ];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,8 +15,8 @@ function gallery(model={}){
       if(model.email&&/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(model.email)){const a=el('a','','✉ Email Me');a.href='mailto:'+encodeURIComponent(model.email);links.append(a);}
       if(model.phone&&/^\+?\d{7,15}$/.test(model.phone)){const a=el('a','','Text Me');a.href='sms:'+model.phone;links.append(a);}
       $('contact-intro').textContent=model.contactIntro;$('contact').hidden=!links.children.length;
- if(model.title)$('title').textContent=model.title;
- if(model.subtitle)$('subtitle').textContent=model.subtitle;
+ 
+ 
  $('intro').textContent='Watch a guided tour or take over at any time. All five demos use fictional data. Changes stay in this tab.';
  samples.forEach(([title,description],i)=>{
  const configured=model.cards?.[i];
@@ -25,17 +25,28 @@ function gallery(model={}){
  link.href=configured.url;link.target='_blank';link.rel='noopener noreferrer';
  link.onclick=e=>e.stopPropagation();
  // Verified live destinations stay separate from the local tour.
- const live=$('live');live.hidden=false;link.textContent=(configured.title||title)+' ↗';live.append(link);
+ const live=$('live');live.hidden=false;link.textContent=(title)+' ↗';live.append(link);
  }
  const card=el('button','card'),shot=el('div','shot'),preview=el('iframe'),body=el('div','card-body'),head=el('div','card-head');
  preview.inert=true;preview.tabIndex=-1;preview.setAttribute('aria-hidden','true');preview.srcdoc=pages[i];shot.append(preview);
- head.append(el('h3','',configured?.title||title),el('span','index','0'+(i+1)));
- body.append(head,el('p','description',configured?.description||description),el('div','cta','Explore demo  →'));card.append(shot,body);
+ head.append(el('h3','',title),el('span','index','0'+(i+1)));
+ body.append(head,el('p','description',description),el('div','cta','Explore demo  →'));card.append(shot,body);
  card.onclick=()=>openPlayer(i,card);cards.append(card);
  new ResizeObserver(()=>preview.style.transform='scale('+shot.clientWidth/1060+')').observe(shot)
  })
 }
+function previewChoices(n){
+ const menu=el('div');menu.id='choices';menu.setAttribute('aria-hidden','true');
+ const box=n.getBoundingClientRect(),stage=$('stage');
+ const width=Math.min(stage.clientWidth-16,Math.max(box.width,174));
+ Object.assign(menu.style,{position:'absolute',zIndex:3,background:'white',color:'#143b34',border:'1px solid #7b9989',borderRadius:'10px',padding:'4px',boxShadow:'0 6px 20px #102e3626',pointerEvents:'none',width:width+'px',left:Math.max(8,Math.min(stage.clientWidth-width-8,box.left))+'px'});
+ for(const o of n.options){const item=el('div','',o.text);item.style.padding='4px 10px';menu.append(item)}
+ stage.append(menu);
+ menu.style.top=Math.max(0,box.bottom+menu.offsetHeight<stage.clientHeight?box.bottom:box.top-menu.offsetHeight)+'px';
+ return index=>Array.from(menu.children).forEach((item,i)=>item.style.background=i===index?'#daf2ba':'white')
+}
 function halt(){
+ $('choices')?.remove();
  if(frame)frame.style.opacity=1;
  ++epoch;playing=false;clearTimeout(idle);$('pointer').hidden=$('key').hidden=true;
  $('toggle').textContent='Play tour';
@@ -106,7 +117,7 @@ async function run(token){
  if(!fast){
  f.style.opacity=1;
  $('caption').textContent=(i+1)+' / '+steps.length+' · '+label;
- $('key').hidden=true;n.scrollIntoView({block:'center',behavior:'instant'});
+ $('key').hidden=true;n.scrollIntoView({block:current===0?'nearest':'center',behavior:current===0&&!reduced.matches?'smooth':'instant'});
  await delay(250);if(!live())return;
  const box=n.getBoundingClientRect();
  $('pointer').hidden=false;$('pointer').style.transform='translate('+Math.round(box.x+box.width*.57)+'px,'+Math.round(box.y+box.height*.55)+'px)';
@@ -123,15 +134,19 @@ async function run(token){
  if(!n.options[target]||n.options[target].disabled)throw Error('Option unavailable '+selector);
  if(!fast){
  $('key').hidden=false;
+ const highlight=current===4?previewChoices(n):null;
+ if(highlight){highlight(n.selectedIndex);await delay(900);if(!live())return}
  const dir=target<n.selectedIndex?-1:1;
  while(n.selectedIndex!==target){
  const next=n.selectedIndex+dir;
+ if(highlight){highlight(next);await delay(280);if(!live())return}
  n.selectedIndex=next;
  $('key').textContent=dir>0?'↓':'↑';
  await delay(135);if(!live())return
  }
  $('key').textContent=n.options[target].text+' ↵';await delay(440);if(!live())return
  }
+ $('choices')?.remove();
  n.selectedIndex=target;n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}))
  }else if(typeof action==='string'){
  n.value='';for(const c of action){if(!fast){$('key').hidden=false;$('key').textContent=c===' '?'Space':c;await delay(85);if(!live())return}n.value+=c;n.dispatchEvent(new Event('input',{bubbles:true}))}

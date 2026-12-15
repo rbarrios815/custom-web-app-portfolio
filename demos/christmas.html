@@ -1433,7 +1433,11 @@
       }
     }
   </style>
-<style>select.demo-select{display:block;width:100%;min-height:48px;padding:12px;border:1px solid #b7c6bf;border-radius:12px;background:#fff;color:#183b37;font:inherit}select.demo-select:focus-visible{outline:3px solid #986119;outline-offset:3px}</style></head>
+<style>select.demo-select{display:block;width:100%;min-height:48px;padding:12px;border:1px solid #b7c6bf;border-radius:12px;background:#fff;color:#183b37;font:inherit}select.demo-select:focus-visible{outline:3px solid #986119;outline-offset:3px}</style><style>
+.inline-panel{margin:16px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:white}
+.inline-panel .dialog-shell,.inline-panel .dialog-body{max-height:none;overflow:visible}
+.inline-panel[hidden]{display:none}
+</style></head>
 <body onload="init()"><div style="padding:10px 18px;background:#fff3ce;color:#49330c;font:600 14px/1.5 system-ui;text-align:center" role="note">Interactive portfolio demo · Fictional sample data only. Choose from fictional dropdown options. No personal information can be entered.</div>
   <div class="north-pole-banner" aria-hidden="true">✦ Special delivery from the North Pole ✦</div>
   <div class="loading-overlay" id="loadingOverlay" aria-live="polite">
@@ -1488,7 +1492,119 @@
               <button class="button button-primary" id="rsvpButton" type="button" onclick="saveRsvp()">⭐ Save my RSVP</button>
             </div>
 
-            <div class="status" id="status" role="status" aria-live="polite"></div>
+              <section hidden class="inline-panel" id="guestDialog" aria-labelledby="guestDialogTitle">
+    <form class="dialog-shell"  onsubmit="event.preventDefault(); saveGuest();">
+      <div class="dialog-header">
+        <div>
+          <p class="section-kicker" style="color:var(--gold-300)">Add to your party</p>
+          <h2 id="guestDialogTitle">Add a guest</h2>
+        </div>
+        <button class="icon-button" type="button" onclick="closeDialog('guestDialog')" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <p class="helper" id="guestOwnerText">Save your own RSVP first.</p>
+        <div class="field">
+          <label for="guestNameInput">Fictional guest name <span class="required">(required)</span></label>
+          <select class="demo-select" id="guestNameInput" name="guestNameInput" aria-label="Fictional guest name"><option value="Alex Example">Alex Example</option><option value="Morgan Sample">Morgan Sample</option><option value="Taylor Demo">Taylor Demo</option><option value="Casey Placeholder">Casey Placeholder</option><option value="Holly Snow">Holly Snow</option><option value="Noel Snow">Noel Snow</option><option value="Nick Frost">Nick Frost</option><option value="Jolly Evergreen">Jolly Evergreen</option><option value="Holly Maple">Holly Maple</option><option value="Oliver Acorn">Oliver Acorn</option><option value="Autumn Fields">Autumn Fields</option></select>
+        </div>
+        <fieldset>
+          <legend>Age group <span class="required">(required)</span></legend>
+          <div class="radio-grid">
+            <label class="choice-card">
+              <input type="radio" name="guestAge" value="11+">
+              <span><span class="choice-title">11 or older</span><span class="choice-help">Teen or adult</span></span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="guestAge" value="10-">
+              <span><span class="choice-title">10 or younger</span><span class="choice-help">Child gift group</span></span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="status" id="guestStatus" role="status" aria-live="polite"></div>
+      </div>
+      <div class="dialog-footer">
+        <button class="button button-ghost" type="button" onclick="closeDialog('guestDialog')">Cancel</button>
+        <button class="button button-primary" id="saveGuestButton" type="submit">Add guest</button>
+      </div>
+    </form>
+  </section>
+
+  <section hidden class="inline-panel" id="dishDialog" aria-labelledby="dishDialogTitle">
+    <form class="dialog-shell"  onsubmit="event.preventDefault(); saveDishes();">
+      <div class="dialog-header">
+        <div>
+          <p class="section-kicker" style="color:var(--gold-300)">Optional potluck</p>
+          <h2 id="dishDialogTitle">Choose dishes</h2>
+        </div>
+        <button class="icon-button" type="button" onclick="closeDialog('dishDialog')" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <p class="helper">Check one or more available dishes. Choices already claimed by someone else are disabled.</p>
+        <div class="choice-grid" id="dishChoices"></div>
+        <div class="status" id="dishStatus" role="status" aria-live="polite"></div>
+      </div>
+      <div class="dialog-footer">
+        <button class="button button-ghost" type="button" onclick="closeDialog('dishDialog')">Cancel</button>
+        <button class="button button-primary" id="saveDishButton" type="submit">Save dishes</button>
+      </div>
+    </form>
+  </section>
+
+  <section hidden class="inline-panel" id="niceListDialog" aria-labelledby="niceListDialogTitle">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <p class="section-kicker" style="color:var(--gold-300)">Party roster</p>
+          <h2 id="niceListDialogTitle">Santa’s Nice List</h2>
+        </div>
+        <button class="icon-button" type="button" onclick="closeDialog('niceListDialog')" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="list-grid" id="niceListFull"></div>
+      </div>
+      <div class="dialog-footer">
+        <button class="button button-secondary" type="button" onclick="closeDialog('niceListDialog')">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <section hidden class="inline-panel" id="foodDialog" aria-labelledby="foodDialogTitle">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <p class="section-kicker" style="color:var(--gold-300)">Potluck board</p>
+          <h2 id="foodDialogTitle">Holiday dish lineup</h2>
+        </div>
+        <button class="icon-button" type="button" onclick="closeDialog('foodDialog')" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="detail-list" id="foodListFull"></div>
+      </div>
+      <div class="dialog-footer">
+        <button class="button button-secondary" type="button" onclick="closeDialog('foodDialog')">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <section hidden class="inline-panel" id="detailsDialog" aria-labelledby="detailsDialogTitle">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <p class="section-kicker" style="color:var(--gold-300)">Before the party</p>
+          <h2 id="detailsDialogTitle">Christmas details</h2>
+        </div>
+        <button class="icon-button" type="button" onclick="closeDialog('detailsDialog')" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="detail-list" id="detailsList"></div>
+      </div>
+      <div class="dialog-footer">
+        <button class="button button-secondary" type="button" onclick="closeDialog('detailsDialog')">Done</button>
+      </div>
+    </div>
+  </section>
+
+<div class="status" id="status" role="status" aria-live="polite"></div>
 
             <div class="success-panel" id="successPanel">
               <div class="success-heading"><span aria-hidden="true">🎄</span><span id="successHeading">You’re on the Nice List!</span></div>
@@ -1601,119 +1717,7 @@
     <button class="nav-button" type="button" onclick="openDetailsDialog()"><span aria-hidden="true">🎅</span><span>Details</span></button>
   </nav>
 
-  <dialog id="guestDialog" aria-labelledby="guestDialogTitle">
-    <form class="dialog-shell" method="dialog" onsubmit="event.preventDefault(); saveGuest();">
-      <div class="dialog-header">
-        <div>
-          <p class="section-kicker" style="color:var(--gold-300)">Add to your party</p>
-          <h2 id="guestDialogTitle">Add a guest</h2>
-        </div>
-        <button class="icon-button" type="button" onclick="closeDialog('guestDialog')" aria-label="Close">×</button>
-      </div>
-      <div class="dialog-body">
-        <p class="helper" id="guestOwnerText">Save your own RSVP first.</p>
-        <div class="field">
-          <label for="guestNameInput">Fictional guest name <span class="required">(required)</span></label>
-          <select class="demo-select" id="guestNameInput" name="guestNameInput" aria-label="Fictional guest name"><option value="Alex Example">Alex Example</option><option value="Morgan Sample">Morgan Sample</option><option value="Taylor Demo">Taylor Demo</option><option value="Casey Placeholder">Casey Placeholder</option><option value="Holly Snow">Holly Snow</option><option value="Noel Snow">Noel Snow</option><option value="Nick Frost">Nick Frost</option><option value="Jolly Evergreen">Jolly Evergreen</option><option value="Holly Maple">Holly Maple</option><option value="Oliver Acorn">Oliver Acorn</option><option value="Autumn Fields">Autumn Fields</option></select>
-        </div>
-        <fieldset>
-          <legend>Age group <span class="required">(required)</span></legend>
-          <div class="radio-grid">
-            <label class="choice-card">
-              <input type="radio" name="guestAge" value="11+">
-              <span><span class="choice-title">11 or older</span><span class="choice-help">Teen or adult</span></span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="guestAge" value="10-">
-              <span><span class="choice-title">10 or younger</span><span class="choice-help">Child gift group</span></span>
-            </label>
-          </div>
-        </fieldset>
-        <div class="status" id="guestStatus" role="status" aria-live="polite"></div>
-      </div>
-      <div class="dialog-footer">
-        <button class="button button-ghost" type="button" onclick="closeDialog('guestDialog')">Cancel</button>
-        <button class="button button-primary" id="saveGuestButton" type="submit">Add guest</button>
-      </div>
-    </form>
-  </dialog>
 
-  <dialog id="dishDialog" aria-labelledby="dishDialogTitle">
-    <form class="dialog-shell" method="dialog" onsubmit="event.preventDefault(); saveDishes();">
-      <div class="dialog-header">
-        <div>
-          <p class="section-kicker" style="color:var(--gold-300)">Optional potluck</p>
-          <h2 id="dishDialogTitle">Choose dishes</h2>
-        </div>
-        <button class="icon-button" type="button" onclick="closeDialog('dishDialog')" aria-label="Close">×</button>
-      </div>
-      <div class="dialog-body">
-        <p class="helper">Check one or more available dishes. Choices already claimed by someone else are disabled.</p>
-        <div class="choice-grid" id="dishChoices"></div>
-        <div class="status" id="dishStatus" role="status" aria-live="polite"></div>
-      </div>
-      <div class="dialog-footer">
-        <button class="button button-ghost" type="button" onclick="closeDialog('dishDialog')">Cancel</button>
-        <button class="button button-primary" id="saveDishButton" type="submit">Save dishes</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="niceListDialog" aria-labelledby="niceListDialogTitle">
-    <div class="dialog-shell">
-      <div class="dialog-header">
-        <div>
-          <p class="section-kicker" style="color:var(--gold-300)">Party roster</p>
-          <h2 id="niceListDialogTitle">Santa’s Nice List</h2>
-        </div>
-        <button class="icon-button" type="button" onclick="closeDialog('niceListDialog')" aria-label="Close">×</button>
-      </div>
-      <div class="dialog-body">
-        <div class="list-grid" id="niceListFull"></div>
-      </div>
-      <div class="dialog-footer">
-        <button class="button button-secondary" type="button" onclick="closeDialog('niceListDialog')">Done</button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="foodDialog" aria-labelledby="foodDialogTitle">
-    <div class="dialog-shell">
-      <div class="dialog-header">
-        <div>
-          <p class="section-kicker" style="color:var(--gold-300)">Potluck board</p>
-          <h2 id="foodDialogTitle">Holiday dish lineup</h2>
-        </div>
-        <button class="icon-button" type="button" onclick="closeDialog('foodDialog')" aria-label="Close">×</button>
-      </div>
-      <div class="dialog-body">
-        <div class="detail-list" id="foodListFull"></div>
-      </div>
-      <div class="dialog-footer">
-        <button class="button button-secondary" type="button" onclick="closeDialog('foodDialog')">Done</button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="detailsDialog" aria-labelledby="detailsDialogTitle">
-    <div class="dialog-shell">
-      <div class="dialog-header">
-        <div>
-          <p class="section-kicker" style="color:var(--gold-300)">Before the party</p>
-          <h2 id="detailsDialogTitle">Christmas details</h2>
-        </div>
-        <button class="icon-button" type="button" onclick="closeDialog('detailsDialog')" aria-label="Close">×</button>
-      </div>
-      <div class="dialog-body">
-        <div class="detail-list" id="detailsList"></div>
-      </div>
-      <div class="dialog-footer">
-        <button class="button button-secondary" type="button" onclick="closeDialog('detailsDialog')">Done</button>
-      </div>
-    </div>
-  </dialog>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     // This demo runs only through its own Apps Script backend.
@@ -2057,7 +2061,7 @@
       $('inviterInput').value = cleanName(owner.fullName);
       sessionStorage.setItem('christmas2025Name', cleanName(owner.fullName));
       renderMyParty();
-      if (announce) showToast('Loaded ' + toShortName(owner.fullName) + '’s party.');
+      if (announce) setStatus('Loaded ' + toShortName(owner.fullName) + '’s party.');
       return true;
     }
 
@@ -2097,7 +2101,7 @@
         hydrateOwner(name, false);
         sessionStorage.setItem('christmas2025Name', name);
         setStatus('Saved! Add guests or choose a dish whenever you’re ready.', 'success');
-        showToast('🎄 RSVP saved');
+
       } catch (error) {
         setStatus('Your RSVP was not saved. ' + error.message, 'error');
       } finally {
@@ -2152,7 +2156,7 @@
         applyData(data);
         hydrateOwner(ownerName, false);
         closeDialog('guestDialog');
-        showToast('🎁 ' + toShortName(name) + ' added');
+
         setStatus('Guest added to your party.', 'success');
       } catch (error) {
         setDialogStatus('guestStatus', 'Guest was not saved. ' + error.message, 'error');
@@ -2216,7 +2220,7 @@
         applyData(data);
         hydrateOwner(ownerName, false);
         closeDialog('dishDialog');
-        showToast(selected.length ? '🍽️ Dishes saved' : 'Dish choices cleared');
+
         setStatus('Your dish choices were updated.', 'success');
       } catch (error) {
         setDialogStatus('dishStatus', 'Dishes were not saved. ' + error.message, 'error');
@@ -2241,22 +2245,12 @@
     function openDialog(id, focusId) {
       const dialog = $(id);
       if (!dialog) return;
-      if (typeof dialog.showModal === 'function') {
-        dialog.showModal();
-      } else {
-        dialog.setAttribute('open', '');
-      }
-      window.setTimeout(() => {
-        if (focusId && $(focusId)) $(focusId).focus();
-      }, 40);
+      document.querySelectorAll('.inline-panel').forEach(panel=>panel.hidden=panel!==dialog);
+      const target=$(focusId)||dialog.querySelector('button');
+      target?.focus({preventScroll:true});
+      dialog.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }
-
-    function closeDialog(id) {
-      const dialog = $(id);
-      if (!dialog) return;
-      if (typeof dialog.close === 'function') dialog.close();
-      else dialog.removeAttribute('open');
-    }
+    function closeDialog(id) { $(id).hidden=true; }
 
     function scrollToRsvp() {
       document.querySelector('main').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2279,15 +2273,6 @@
       const el = $(id);
       el.textContent = message || '';
       el.className = 'status' + (message && type ? ' ' + type : '');
-    }
-
-    let toastTimer;
-    function showToast(message) {
-      const toast = $('toast');
-      toast.textContent = message;
-      toast.classList.add('visible');
-      window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 2400);
     }
 
     function escapeHtml(value) {
